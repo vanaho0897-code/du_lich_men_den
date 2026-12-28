@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Măng Đen Retreat · 31.12.2026 – 03.01.2027</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              950: '#0D2B22',
+              900: '#13362B',
+              800: '#1A4335',
+              700: '#245745',
+              100: '#E8F0ED',
+              50: '#F2F6F4',
+            },
+            amberluxe: {
+              600: '#C67D15',
+              700: '#A6650E',
+              100: '#FBF1E1',
+            },
+            ivory: {
+              bg: '#F8F6F1',
+              border: '#EAE5DC',
+              subtle: '#F1EDE4',
+            }
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            editorial: '0 4px 20px rgba(13, 43, 34, 0.05)',
+            float: '0 12px 32px rgba(13, 43, 34, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #F8F6F1;
+      color: #1C2622;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hero Banner: gradient rừng thông sâu + ánh sáng radial dịu, KHÔNG che mờ chữ */
+    .hero-surface {
+      background:
+        radial-gradient(ellipse 65% 55% at 85% 15%, rgba(198, 125, 21, 0.22), transparent 65%),
+        radial-gradient(ellipse 60% 50% at 12% 85%, rgba(56, 132, 104, 0.28), transparent 65%),
+        linear-gradient(135deg, #0D2B22 0%, #1A4335 55%, #245745 100%);
+    }
+
+    /* Subtle editorial card */
+    .editorial-card {
+      background-color: #FFFFFF;
+      border: 1px solid #EAE5DC;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(13, 43, 34, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .editorial-card:hover {
+      border-color: #D7CFC2;
+      box-shadow: 0 8px 26px rgba(13, 43, 34, 0.07);
+    }
+
+    /* Sticky Segmented Pill Navigation */
+    .pill-nav-btn {
+      transition: all 0.2s ease;
+    }
+    .pill-nav-btn.active {
+      background-color: #1A4335;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(26, 67, 53, 0.22);
+    }
+
+    /* Map styling */
+    #map {
+      height: 450px;
+      width: 100%;
+      border-radius: 16px;
+      z-index: 1;
+    }
+
+    /* Hide scrollbar for pill nav on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Fade transition between tabs */
+    .tab-panel {
+      animation: fadeUp 0.28s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom subtle input number arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
+    }
+
+    /* Photo Strip styles */
+    .photo-strip-item {
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #EAE5DC;
+      position: relative;
+      cursor: zoom-in;
+      border: 1px solid #EAE5DC;
+    }
+    .photo-strip-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .photo-strip-item:hover img {
+      transform: scale(1.06);
+    }
+    .photo-strip-item .photo-caption-hover {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 16px 8px 6px;
+      background: linear-gradient(to top, rgba(13, 43, 34, 0.78), transparent);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-strip-item:hover .photo-caption-hover {
+      opacity: 1;
+    }
+
+    /* Lightbox Modal */
+    #lightbox-modal {
+      transition: opacity 0.22s ease;
+    }
+    #lightbox-modal.hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <header class="hero-surface text-white relative">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-20 sm:pb-24">
+      <!-- Top eyebrow & badges -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+        <div class="inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase font-semibold text-emerald-100/90">
+          <span class="w-6 h-[1px] bg-amberluxe-600 inline-block"></span>
+          <span>Travel Journal · Kon Tum, Việt Nam</span>
+        </div>
+
+        <!-- Countdown (4 ô kính mờ nhỏ gọn) -->
+        <div class="flex items-center gap-2" aria-label="Đếm ngược khởi hành 19:00 ngày 31/12/2026">
+          <span class="hidden sm:inline text-[11px] uppercase tracking-wider text-emerald-100/80 mr-1">Khởi hành sau</span>
+          <div class="bg-white/10 border border-white/20 backdrop-blur-sm rounded-xl px-2.5 py-1.5 min-w-[46px] text-center">
+            <div id="cd-days" class="text-sm sm:text-base font-bold leading-none text-white">00</div>
+            <div class="text-[9px] uppercase tracking-wider text-emerald-100/80 mt-1">Ngày</div>
+          </div>
+          <div class="bg-white/10 border border-white/20 backdrop-blur-sm rounded-xl px-2.5 py-1.5 min-w-[46px] text-center">
+            <div id="cd-hours" class="text-sm sm:text-base font-bold leading-none text-white">00</div>
+            <div class="text-[9px] uppercase tracking-wider text-emerald-100/80 mt-1">Giờ</div>
+          </div>
+          <div class="bg-white/10 border border-white/20 backdrop-blur-sm rounded-xl px-2.5 py-1.5 min-w-[46px] text-center">
+            <div id="cd-mins" class="text-sm sm:text-base font-bold leading-none text-white">00</div>
+            <div class="text-[9px] uppercase tracking-wider text-emerald-100/80 mt-1">Phút</div>
+          </div>
+          <div class="bg-white/10 border border-white/20 backdrop-blur-sm rounded-xl px-2.5 py-1.5 min-w-[46px] text-center">
+            <div id="cd-secs" class="text-sm sm:text-base font-bold leading-none text-white">00</div>
+            <div class="text-[9px] uppercase tracking-wider text-emerald-100/80 mt-1">Giây</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Title -->
+      <div class="max-w-3xl">
+        <h1 class="font-serif text-4xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.08]">
+          Măng Đen Retreat
+        </h1>
+        <p class="mt-4 text-sm sm:text-lg text-emerald-50/90 font-normal tracking-wide leading-relaxed">
+          31.12.2026 – 03.01.2027 &nbsp;·&nbsp; Hành trình 2 người &nbsp;·&nbsp; Thiêng liêng &amp; Săn mây
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 4 FLOATING SUMMARY CARDS ==================== -->
+  <section class="max-w-5xl w-full mx-auto px-5 sm:px-8 -mt-12 sm:-mt-14 relative z-10">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <!-- Card 1: Thời tiết -->
+      <div class="bg-white border border-ivory-border rounded-[18px] p-4 shadow-float flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800/70">Thời tiết</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-forest-50 text-forest-800 font-semibold">14° – 27°C</span>
+        </div>
+        <div class="mt-2.5">
+          <p class="text-sm font-bold text-[#1C2622]">Mát lạnh, ẩm cao</p>
+          <p class="text-xs text-gray-600 mt-1 leading-relaxed">Mang áo ấm, đồ giữ nhiệt &amp; ô gấp gọn.</p>
+        </div>
+      </div>
+
+      <!-- Card 2: Homestay -->
+      <div class="bg-white border border-ivory-border rounded-[18px] p-4 shadow-float flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800/70">Homestay</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-amberluxe-100 text-amberluxe-700 font-semibold">CI 14:00</span>
+        </div>
+        <div class="mt-2.5">
+          <p class="text-sm font-bold text-[#1C2622]">Đường Trần Quang Khải</p>
+          <p class="text-xs text-gray-600 mt-0.5">Đã xác nhận gửi vali sớm</p>
+          <a href="tel:0763210790" class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full bg-forest-50 hover:bg-forest-800 text-forest-800 hover:text-white text-xs font-semibold transition">
+            <span>📞</span> 0763210790
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 3: Di chuyển -->
+      <div class="bg-white border border-ivory-border rounded-[18px] p-4 shadow-float flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800/70">Di chuyển</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-forest-50 text-forest-800 font-semibold">19:00</span>
+        </div>
+        <div class="mt-2.5">
+          <p class="text-sm font-bold text-[#1C2622]">FUTA 15 Tú Mỡ → BX Kon Tum</p>
+          <p class="text-xs text-gray-600 mt-0.5">Trung chuyển lên Măng Đen</p>
+          <a href="tel:0905823782" class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full bg-forest-50 hover:bg-forest-800 text-forest-800 hover:text-white text-xs font-semibold transition">
+            <span>📞</span> 0905823782
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 4: Dự trù chi phí -->
+      <div class="bg-white border border-ivory-border rounded-[18px] p-4 shadow-float flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800/70">Dự trù chi phí</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-amberluxe-100 text-amberluxe-700 font-semibold">2 người</span>
+        </div>
+        <div class="mt-2.5">
+          <p id="hero-total-budget" class="text-lg font-bold text-forest-900 tracking-tight">— đ</p>
+          <p class="text-xs text-gray-600 mt-0.5">
+            ~<span id="hero-per-person" class="font-semibold text-[#1C2622]">— đ</span> / người
+          </p>
+          <button type="button" onclick="switchTab('budget')" class="mt-1.5 text-xs font-semibold text-amberluxe-600 hover:text-amberluxe-700 underline underline-offset-2 cursor-pointer">
+            Điều chỉnh bảng chi phí →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STICKY PILL NAVIGATION ==================== -->
+  <nav aria-label="Điều hướng chính" class="sticky top-0 z-30 mt-7 sm:mt-8 py-3 bg-[#F8F6F1]/90 backdrop-blur-md border-b border-ivory-border/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 flex justify-center">
+      <div class="inline-flex items-center gap-1 p-1.5 bg-white border border-ivory-border rounded-full shadow-editorial overflow-x-auto no-scrollbar max-w-full">
+        <button type="button" data-tab="itinerary" class="pill-nav-btn active whitespace-nowrap px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-700 hover:text-forest-900 cursor-pointer">
+          Lịch trình
+        </button>
+        <button type="button" data-tab="map" class="pill-nav-btn whitespace-nowrap px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-700 hover:text-forest-900 cursor-pointer">
+          Bản đồ &amp; Khoảng cách
+        </button>
+        <button type="button" data-tab="budget" class="pill-nav-btn whitespace-nowrap px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-700 hover:text-forest-900 cursor-pointer">
+          Chi phí
+        </button>
+        <button type="button" data-tab="tips" class="pill-nav-btn whitespace-nowrap px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-700 hover:text-forest-900 cursor-pointer">
+          Lễ hội &amp; Checklist
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-5xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-10 flex-1">
+
+    <!-- ==================== TAB 1: LỊCH TRÌNH (TIMELINE DỌC) ==================== -->
+    <section id="panel-itinerary" class="tab-panel space-y-10 sm:space-y-12">
+      <!-- Intro quote -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-ivory-border pb-5">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-amberluxe-600">Itinerary Overview</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-950 mt-1">Hành trình 4 mốc thời gian</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-gray-600 max-w-md leading-relaxed">
+          Ngày đầu năm ưu tiên không gian thiêng liêng cầu bình an; hai ngày sau tập trung săn mây, cà phê rừng thông và check-in cảnh đẹp.
+        </p>
+      </div>
+
+      <!-- Container populated cleanly with EXACTLY 4 days -->
+      <div id="timeline-container" class="space-y-10 sm:space-y-12"></div>
+    </section>
+
+    <!-- ==================== TAB 2: BẢN ĐỒ & KHOẢNG CÁCH ==================== -->
+    <section id="panel-map" class="tab-panel hidden space-y-7">
+      <div class="editorial-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-amberluxe-600">Interactive Map</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-950 mt-1">Bản đồ Măng Đen</h2>
+            <p class="text-xs sm:text-sm text-gray-600 mt-1">
+              Mặc định dùng lớp nền <strong>Esri World Street Map</strong>. Có thể chuyển sang CartoDB Positron hoặc Vệ tinh ở góc trên phải bản đồ.
+            </p>
+          </div>
+          <span class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-forest-50 border border-forest-100 text-forest-900 text-xs font-semibold">
+            📍 Tâm: Đường Trần Quang Khải
+          </span>
+        </div>
+
+        <div id="map" class="border border-ivory-border overflow-hidden"></div>
+      </div>
+
+      <div class="editorial-card overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 border-b border-ivory-border bg-ivory-subtle/50 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif text-xl font-semibold text-forest-950">Khoảng cách từ Homestay Trần Quang Khải</h3>
+            <p class="text-xs text-gray-600 mt-0.5">Ước tính di chuyển bằng xe máy.</p>
+          </div>
+          <span class="text-xs font-semibold text-forest-800 bg-white border border-ivory-border px-3 py-1 rounded-full">14 địa điểm</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-gray-500 border-b border-ivory-border bg-white">
+                <th class="px-5 sm:px-6 py-3.5 font-semibold">Địa điểm</th>
+                <th class="px-4 py-3.5 font-semibold">Phân loại</th>
+                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">Khoảng cách</th>
+                <th class="px-4 py-3.5 font-semibold whitespace-nowrap">Di chuyển</th>
+                <th class="px-5 sm:px-6 py-3.5 font-semibold text-right">Google Maps</th>
+              </tr>
+            </thead>
+            <tbody id="distance-table-body" class="divide-y divide-ivory-border"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DỰ TRÙ CHI PHÍ ==================== -->
+    <section id="panel-budget" class="tab-panel hidden space-y-6">
+      <div class="editorial-card overflow-hidden">
+        <div class="px-5 sm:px-7 py-5 border-b border-ivory-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-ivory-subtle/40">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-amberluxe-600">Budget Planner</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-950 mt-1">Dự trù chi phí (2 người)</h2>
+            <p class="text-xs sm:text-sm text-gray-600 mt-1">Chỉnh sửa trực tiếp số lượng và đơn giá, hệ thống tự động lưu và đồng bộ lên trang đầu.</p>
+          </div>
+          <button id="reset-budget-btn" type="button" class="self-start sm:self-center px-4 py-2 rounded-full bg-white hover:bg-forest-50 border border-ivory-border text-xs font-semibold text-forest-900 transition cursor-pointer">
+            ↺ Đặt lại mặc định
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-gray-500 border-b border-ivory-border">
+                <th class="px-5 sm:px-7 py-3.5 font-semibold min-w-[240px]">Hạng mục chi phí</th>
+                <th class="px-3 py-3.5 font-semibold text-center w-24">SL</th>
+                <th class="px-3 py-3.5 font-semibold text-right w-40">Đơn giá (VNĐ)</th>
+                <th class="px-5 sm:px-7 py-3.5 font-semibold text-right w-40">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody id="budget-body" class="divide-y divide-ivory-border"></tbody>
+          </table>
+        </div>
+
+        <!-- Summary bar -->
+        <div class="bg-forest-950 text-white px-5 sm:px-7 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <p class="text-xs uppercase tracking-[0.14em] text-emerald-200/80 font-semibold">Chi phí bình quân</p>
+            <p class="text-base sm:text-lg font-medium">
+              Trung bình mỗi người: <span id="budget-per-person" class="font-bold text-amberluxe-100">0 đ</span>
+            </p>
+          </div>
+          <div class="sm:text-right">
+            <p class="text-xs uppercase tracking-[0.14em] text-emerald-200/80 font-semibold">Tổng dự kiến (2 người)</p>
+            <p id="budget-grand-total" class="font-serif text-3xl sm:text-4xl font-semibold text-white mt-0.5">0 đ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LỄ HỘI & CHECKLIST ==================== -->
+    <section id="panel-tips" class="tab-panel hidden space-y-8">
+      <!-- Cultural & Festival Highlights -->
+      <div>
+        <div class="mb-5">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-amberluxe-600">Local Culture</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-950 mt-1">Không khí &amp; lễ hội Tết Dương lịch</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="editorial-card p-5 sm:p-6">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amberluxe-100 text-amberluxe-700 mb-3">Buổi tối</span>
+            <h3 class="font-serif text-lg font-semibold text-forest-950">Phố Đêm Măng Đen</h3>
+            <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+              Không gian đèn lồng rực rỡ giữa tiết trời se lạnh, các gian hàng đồ nướng, rượu sim nóng, nông sản địa phương và nhạc acoustic nhẹ nhàng.
+            </p>
+          </div>
+
+          <div class="editorial-card p-5 sm:p-6">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 mb-3">Văn hóa bản địa</span>
+            <h3 class="font-serif text-lg font-semibold text-forest-950">Cồng chiêng Kon Bring</h3>
+            <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+              Làng du lịch cộng đồng người Mơ Nâm dịp đầu năm thường có hoạt động giao lưu cồng chiêng, đốt lửa trại và thưởng thức rượu cần (nên hỏi trước homestay).
+            </p>
+          </div>
+
+          <div class="editorial-card p-5 sm:p-6">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-forest-50 text-forest-800 mb-3">Kiến trúc</span>
+            <h3 class="font-serif text-lg font-semibold text-forest-950">Nhà Rông truyền thống</h3>
+            <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+              Biểu tượng văn hóa Tây Nguyên với mái tranh cao vút giữa rừng thông. Thời điểm đẹp nhất để chụp ảnh là khoảng 16:00 – 17:15 khi nắng chiều dịu xuống.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist with Progress Bar -->
+      <div class="editorial-card p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-amberluxe-600">Packing List</p>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-forest-950 mt-1">Checklist chuẩn bị đồ đạc</h2>
+            <p class="text-xs sm:text-sm text-gray-600 mt-1">Tự động lưu trạng thái trên thiết bị của bạn (localStorage).</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="checklist-badge" class="px-3.5 py-1.5 rounded-full bg-forest-50 text-forest-900 text-xs font-bold">0% hoàn thành</span>
+            <button id="reset-checklist-btn" type="button" class="text-xs text-gray-500 hover:text-forest-900 underline underline-offset-2 cursor-pointer">
+              Bỏ chọn hết
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="w-full h-2.5 bg-ivory-subtle rounded-full overflow-hidden mb-7">
+          <div id="checklist-bar" class="h-full bg-forest-800 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div id="checklist-groups" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-ivory-border bg-white py-7 px-5 text-center mt-10">
+    <p class="font-serif text-lg text-forest-950 font-semibold">Măng Đen Retreat</p>
+    <p class="text-xs text-gray-500 mt-1">31.12.2026 – 03.01.2027 · Chúc hai bạn một chuyến đi bình an và nhiều khoảnh khắc đẹp.</p>
+  </footer>
+
+  <!-- ==================== LIGHTBOX MODAL ==================== -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-[#0D2B22]/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button type="button" id="lb-close" aria-label="Đóng" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl font-semibold transition cursor-pointer">
+      &times;
+    </button>
+
+    <button type="button" id="lb-prev" aria-label="Ảnh trước" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-2xl transition cursor-pointer">
+      &#8249;
+    </button>
+
+    <div class="max-w-4xl w-full flex flex-col items-center gap-3">
+      <div class="w-full max-h-[75vh] rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-[#0D2B22] flex items-center justify-center">
+        <img id="lb-img" src="" alt="" class="w-full max-h-[75vh] object-contain" />
+      </div>
+      <div class="text-center px-4">
+        <p id="lb-caption" class="text-sm sm:text-base font-medium text-white"></p>
+        <p id="lb-counter" class="text-xs text-emerald-200/80 mt-0.5"></p>
+      </div>
+    </div>
+
+    <button type="button" id="lb-next" aria-label="Ảnh tiếp theo" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-2xl transition cursor-pointer">
+      &#8250;
+    </button>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    // ---------- External Helpers (JS window.open + encodeURIComponent) ----------
+    function openMap(place) {
+      const q = encodeURIComponent(place);
+      window.open('https://www.google.com/maps/search/?api=1&query=' + q, '_blank', 'noopener,noreferrer');
+    }
+
+    function openRoute(destination) {
+      const origin = encodeURIComponent('Trần Quang Khải, Măng Đen');
+      const dest = encodeURIComponent(destination);
+      window.open('https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + dest + '&travelmode=driving', '_blank', 'noopener,noreferrer');
+    }
+
+    function openRealPhotos(query) {
+      const q = encodeURIComponent(query);
+      window.open('https://www.google.com/search?tbm=isch&q=' + q, '_blank', 'noopener,noreferrer');
+    }
+
+    // ---------- Global Map State & Safe Tab Switcher ----------
+    let leafletMap = null;
+    let mapInitialized = false;
+
+    function switchTab(tabId) {
+      // 1. Update active state on nav buttons
+      document.querySelectorAll('.pill-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      // 2. Show/hide corresponding tab panels
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== 'panel-' + tabId);
+      });
+
+      // 3. Scroll smoothly slightly up if user is deep down
+      const navEl = document.querySelector('nav');
+      if (navEl && window.scrollY > navEl.offsetTop) {
+        window.scrollTo({ top: Math.max(0, navEl.offsetTop - 8), behavior: 'smooth' });
+      }
+
+      // 4. Safely initialize or resize Leaflet map when opening Map tab
+      if (tabId === 'map') {
+        try {
+          if (!mapInitialized && typeof L !== 'undefined') {
+            initMap();
+            mapInitialized = true;
+          }
+          if (leafletMap) {
+            setTimeout(() => {
+              try {
+                leafletMap.invalidateSize();
+              } catch (err) {
+                console.warn('Map invalidateSize warning:', err);
+              }
+            }, 150);
+          }
+        } catch (err) {
+          console.error('Không thể khởi tạo bản đồ Leaflet:', err);
+        }
+      }
+    }
+
+    // Bind click listeners to all navigation pill buttons
+    document.querySelectorAll('.pill-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // ---------- Countdown Timer to 19:00 Dec 31, 2026 ----------
+    function updateCountdown() {
+      const target = new Date('2026-12-31T19:00:00+07:00').getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const dEl = document.getElementById('cd-days');
+      const hEl = document.getElementById('cd-hours');
+      const mEl = document.getElementById('cd-mins');
+      const sEl = document.getElementById('cd-secs');
+      if (dEl) dEl.textContent = pad(days);
+      if (hEl) hEl.textContent = pad(hours);
+      if (mEl) mEl.textContent = pad(mins);
+      if (sEl) sEl.textContent = pad(secs);
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ---------- Fallback SVG Generator for Photos ----------
+    function handleImgError(imgEl, caption, icon, theme) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      const palettes = {
+        nature: ['#1A4335', '#2D6A4F'],
+        sacred: ['#7C5214', '#C67D15'],
+        food: ['#8C3B2B', '#C67D15'],
+        cafe: ['#4A3728', '#7F5539'],
+        stay: ['#2B3A42', '#4F6D7A'],
+        travel: ['#1E3A5F', '#3B6998']
+      };
+      const [c1, c2] = palettes[theme] || palettes.nature;
+      const safeText = String(caption || 'Măng Đen').replace(/[<>&'"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+        <rect width="800" height="500" fill="url(#g)"/>
+        <text x="50%" y="46%" text-anchor="middle" font-size="68" fill="#ffffff">${icon || '🌲'}</text>
+        <text x="50%" y="62%" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="600" fill="#f8f6f1">${safeText}</text>
+      </svg>`;
+      imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // ---------- Itinerary Data (EXACTLY 4 unique dates) ----------
+    const itineraryDays = [
+      {
+        dayLabel: 'Tối 31/12',
+        dateTitle: 'Thứ Năm, 31/12/2026',
+        subtitle: 'Khởi hành từ Đà Nẵng',
+        badge: 'Di chuyển đêm',
+        badgeClass: 'bg-slate-100 text-slate-700',
+        items: [
+          {
+            time: '19:00',
+            title: 'Khởi hành xe FUTA tại 15 Tú Mỡ, Đà Nẵng → Bến xe Kon Tum',
+            desc: 'Có mặt trước 20–30 phút để gửi hành lý. Sau khi tới BX Kon Tum, nối chuyến xe trung chuyển (0905823782) lên thẳng Măng Đen.',
+            tag: 'Di chuyển',
+            tagClass: 'bg-slate-100 text-slate-700',
+            mapQuery: '15 Tú Mỡ, Đà Nẵng',
+            routeQuery: 'Bến xe Kon Tum',
+            photoQuery: 'Xe khách Phương Trang FUTA 15 Tú Mỡ Đà Nẵng',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80', caption: 'Chuyến xe đêm lên phố núi', icon: '🚌', theme: 'travel' },
+              { url: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80', caption: 'Khởi đầu hành trình đầu năm', icon: '🧳', theme: 'travel' }
+            ]
+          }
+        ]
+      },
+      {
+        dayLabel: 'Ngày 1',
+        dateTitle: 'Thứ Sáu, 01/01/2027',
+        subtitle: 'Hành hương & bình an đầu năm',
+        badge: 'Thiêng liêng & Cầu an',
+        badgeClass: 'bg-amberluxe-100 text-amberluxe-700',
+        items: [
+          {
+            time: '05:00 – 06:30',
+            title: 'Tới BX Kon Tum, trung chuyển lên Măng Đen & gửi vali sớm',
+            desc: 'Di chuyển bằng xe trung chuyển (0905823782) lên Măng Đen và gửi vali sớm tại Homestay đường Trần Quang Khải (0763210790).',
+            tag: 'Trung chuyển',
+            tagClass: 'bg-slate-100 text-slate-700',
+            mapQuery: 'Đường Trần Quang Khải, Măng Đen',
+            routeQuery: 'Đường Trần Quang Khải, Măng Đen',
+            photoQuery: 'Homestay đường Trần Quang Khải Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80', caption: 'Rừng thông Măng Đen sáng sớm', icon: '🌲', theme: 'nature' },
+              { url: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?auto=format&fit=crop&w=800&q=80', caption: 'Homestay gỗ ấm cúng', icon: '🏡', theme: 'stay' }
+            ]
+          },
+          {
+            time: '07:00 – 08:00',
+            title: 'Ăn sáng nóng tại Bánh canh cá lóc A Kay 7',
+            desc: 'Thưởng thức tô bánh canh cá lóc cay ấm đặc trưng của Măng Đen để nạp năng lượng sáng đầu năm.',
+            tag: 'Ẩm thực',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Bánh canh cá lóc A Kay 7, Măng Đen',
+            routeQuery: 'Bánh canh cá lóc A Kay 7, Măng Đen',
+            photoQuery: 'Bánh canh cá lóc A Kay 7 Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80', caption: 'Bữa sáng nóng hổi se lạnh', icon: '🍜', theme: 'food' },
+              { url: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=800&q=80', caption: 'Hương vị đặc sản phố núi', icon: '🥢', theme: 'food' }
+            ]
+          },
+          {
+            time: '08:30 – 10:30',
+            title: 'Viếng Trung tâm hành hương Đức Mẹ Măng Đen',
+            desc: 'Không gian linh thiêng giữa rừng thông yên tĩnh, cầu bình an và những điều tốt đẹp cho năm mới.',
+            tag: 'Thiêng liêng',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Đức Mẹ Măng Đen',
+            routeQuery: 'Đức Mẹ Măng Đen',
+            photoQuery: 'Trung tâm hành hương Đức Mẹ Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1548625149-fc4a29cf7092?auto=format&fit=crop&w=800&q=80', caption: 'Không gian hành hương thanh tịnh', icon: '🙏', theme: 'sacred' },
+              { url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80', caption: 'Rừng thông xanh bao quanh', icon: '🌲', theme: 'nature' }
+            ]
+          },
+          {
+            time: '11:30 – 13:00',
+            title: 'Ăn trưa Gà nướng Cơm lam Cô Sinh',
+            desc: 'Thưởng thức món gà nướng than hồng thơm lừng ăn kèm cơm lam dẻo và muối tiêu rừng.',
+            tag: 'Ẩm thực',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Gà nướng Cơm lam Cô Sinh, Măng Đen',
+            routeQuery: 'Gà nướng Cơm lam Cô Sinh, Măng Đen',
+            photoQuery: 'Gà nướng Cơm lam Cô Sinh Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80', caption: 'Gà nướng than hồng vàng giòn', icon: '🍗', theme: 'food' },
+              { url: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80', caption: 'Cơm lam & muối tiêu rừng', icon: '🔥', theme: 'food' }
+            ]
+          },
+          {
+            time: '14:00 – 15:00',
+            title: 'Check-in Homestay Trần Quang Khải, nhận xe máy & nghỉ ngơi',
+            desc: 'Nhận phòng (SĐT: 0763210790), cất hành lý, kiểm tra xe máy thuê (phanh, đèn, xăng) và nghỉ lấy sức.',
+            tag: 'Nghỉ ngơi',
+            tagClass: 'bg-forest-50 text-forest-800',
+            mapQuery: 'Đường Trần Quang Khải, Măng Đen',
+            routeQuery: 'Đường Trần Quang Khải, Măng Đen',
+            photoQuery: 'Đường Trần Quang Khải Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80', caption: 'Phòng nghỉ ấm áp, yên tĩnh', icon: '🛏️', theme: 'stay' },
+              { url: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80', caption: 'Nhận xe máy vi vu đồi thông', icon: '🛵', theme: 'travel' }
+            ]
+          },
+          {
+            time: '15:30 – 17:00',
+            title: 'Chùa Khánh Lâm & dạo Hồ Đăk Ke yên bình',
+            desc: 'Leo bậc đá viếng Chùa Khánh Lâm thanh tịnh giữa rừng thông rồi tản bộ ngắm mặt hồ phẳng lặng tại Hồ Đăk Ke.',
+            tag: 'Thiêng liêng',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Chùa Khánh Lâm, Măng Đen',
+            routeQuery: 'Chùa Khánh Lâm, Măng Đen',
+            photoQuery: 'Chùa Khánh Lâm Hồ Đăk Ke Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=80', caption: 'Chùa núi rừng thanh tịnh', icon: '🛕', theme: 'sacred' },
+              { url: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80', caption: 'Mặt hồ phẳng lặng chiều tà', icon: '🏞️', theme: 'nature' }
+            ]
+          },
+          {
+            time: '18:30 – 21:00',
+            title: 'Ăn tối Lẩu Xuyên Tiêu Măng Đen & dạo Phố Đêm',
+            desc: 'Làm ấm cơ thể với nồi lẩu xuyên tiêu đậm đà trong tiết trời se lạnh, sau đó dạo chơi không khí Tết tại Phố Đêm Măng Đen.',
+            tag: 'Ẩm thực & Dạo tối',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Lẩu Xuyên Tiêu Măng Đen',
+            routeQuery: 'Lẩu Xuyên Tiêu Măng Đen',
+            photoQuery: 'Lẩu Xuyên Tiêu và Phố Đêm Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1582878837461-703e03a6a30b?auto=format&fit=crop&w=800&q=80', caption: 'Lẩu nóng giữa trời 15°C', icon: '🍲', theme: 'food' },
+              { url: 'https://images.unsplash.com/photo-1519821172144-4f87d85de2a1?auto=format&fit=crop&w=800&q=80', caption: 'Phố đêm lung linh ánh đèn', icon: '🏮', theme: 'sacred' }
+            ]
+          }
+        ]
+      },
+      {
+        dayLabel: 'Ngày 2',
+        dateTitle: 'Thứ Bảy, 02/01/2027',
+        subtitle: 'Săn mây, thác nước & hoàng hôn',
+        badge: 'Check-in & Săn mây',
+        badgeClass: 'bg-forest-100 text-forest-800',
+        items: [
+          {
+            time: '05:30 – 07:30',
+            title: 'Săn mây tại Trạm Mây Măng Đen & check-in Đường thông',
+            desc: 'Đón bình minh trong sương sớm tại Trạm Mây, thưởng thức đồ uống nóng rồi chụp ảnh trên cung Đường thông Măng Đen.',
+            tag: 'Săn mây',
+            tagClass: 'bg-forest-50 text-forest-800',
+            mapQuery: 'Trạm Mây Măng Đen',
+            routeQuery: 'Trạm Mây Măng Đen',
+            photoQuery: 'Trạm Mây Măng Đen săn mây',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80', caption: 'Săn mây bình minh trên đồi', icon: '☁️', theme: 'nature' },
+              { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80', caption: 'Biển mây ôm lấy rừng thông', icon: '🌅', theme: 'nature' },
+              { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80', caption: 'Đường thông ngập nắng sớm', icon: '🌲', theme: 'nature' }
+            ]
+          },
+          {
+            time: '08:00 – 09:00',
+            title: 'Ăn sáng nhẹ & giữ ấm',
+            desc: 'Dùng bữa sáng nhẹ tại khu trung tâm, nghỉ ngắn và kiểm tra áo mưa, bao bọc giày trước khi đi thác.',
+            tag: 'Nghỉ ngơi',
+            tagClass: 'bg-ivory-subtle text-gray-700',
+            mapQuery: 'Trung tâm Măng Đen',
+            routeQuery: 'Trung tâm Măng Đen',
+            photoQuery: 'Ăn sáng ngon Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80', caption: 'Đồ uống nóng buổi sáng', icon: '☕', theme: 'cafe' },
+              { url: 'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=800&q=80', caption: 'Bữa sáng nhẹ nạp năng lượng', icon: '🥐', theme: 'food' }
+            ]
+          },
+          {
+            time: '09:30 – 11:30',
+            title: 'Khám phá KDL Thác Pa Sỹ & vườn tượng gỗ',
+            desc: 'Dạo bước giữa rừng nguyên sinh, chụp ảnh cầu treo, thác nước Pa Sỹ trắng xóa và khu vườn tượng gỗ độc đáo.',
+            tag: 'Check-in',
+            tagClass: 'bg-forest-50 text-forest-800',
+            mapQuery: 'Thác Pa Sỹ, Măng Đen',
+            routeQuery: 'Thác Pa Sỹ, Măng Đen',
+            photoQuery: 'Thác Pa Sỹ Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=800&q=80', caption: 'Thác nước trắng xóa giữa rừng', icon: '🌊', theme: 'nature' },
+              { url: 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=800&q=80', caption: 'Lối mòn rừng nguyên sinh', icon: '🍃', theme: 'nature' }
+            ]
+          },
+          {
+            time: '12:00 – 14:00',
+            title: 'Ăn trưa Nhà hàng Sơn Lâm & nghỉ trưa',
+            desc: 'Thưởng thức bữa trưa cơm nhà cùng các món đặc sản rau rừng, heo rẫy rồi về homestay nghỉ trưa.',
+            tag: 'Ẩm thực',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Nhà hàng Sơn Lâm, Măng Đen',
+            routeQuery: 'Nhà hàng Sơn Lâm, Măng Đen',
+            photoQuery: 'Nhà hàng Sơn Lâm Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80', caption: 'Cơm nhà & rau rừng tươi', icon: '🥗', theme: 'food' },
+              { url: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80', caption: 'Món nướng đặc sản Tây Nguyên', icon: '🍖', theme: 'food' }
+            ]
+          },
+          {
+            time: '14:30 – 17:30',
+            title: 'Check-in Ê Ban Farm & Làng văn hóa Kon Bring',
+            desc: 'Tham quan vườn hoa, đồi xanh tại Ê Ban Farm và ghé Làng văn hóa Kon Bring ngắm nhà rông, đón hoàng hôn bình yên.',
+            tag: 'Check-in chiều',
+            tagClass: 'bg-forest-50 text-forest-800',
+            mapQuery: 'Ê Ban Farm, Măng Đen',
+            routeQuery: 'Ê Ban Farm, Măng Đen',
+            photoQuery: 'Ê Ban Farm Làng Kon Bring Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80', caption: 'Đồi cỏ & vườn hoa Ê Ban Farm', icon: '🌼', theme: 'nature' },
+              { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80', caption: 'Hoàng hôn buông trên thung lũng', icon: '🌇', theme: 'nature' },
+              { url: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=800&q=80', caption: 'Không gian bản làng bình yên', icon: '🏘️', theme: 'sacred' }
+            ]
+          },
+          {
+            time: '18:30 – 21:00',
+            title: 'Ăn tối BBQ / Lẩu gà lá é ấm áp',
+            desc: 'Bữa tối thư giãn với thịt nướng BBQ hoặc lẩu gà lá é nóng hổi tại khu vực trung tâm thị trấn.',
+            tag: 'Ẩm thực',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Quán BBQ Lẩu gà lá é Măng Đen',
+            routeQuery: 'Quán BBQ Lẩu gà lá é Măng Đen',
+            photoQuery: 'BBQ Lẩu gà lá é Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80', caption: 'BBQ nướng than nóng hổi', icon: '🔥', theme: 'food' },
+              { url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80', caption: 'Rau tươi ăn kèm lẩu ấm', icon: '🥬', theme: 'food' }
+            ]
+          }
+        ]
+      },
+      {
+        dayLabel: 'Ngày 3',
+        dateTitle: 'Chủ Nhật, 03/01/2027',
+        subtitle: 'Cà phê rừng thông & trở về',
+        badge: 'Check-in sáng & Trở về',
+        badgeClass: 'bg-forest-100 text-forest-800',
+        items: [
+          {
+            time: '07:30 – 09:30',
+            title: 'Cà phê sáng hot trend tại Thong Dong Coffee',
+            desc: 'Tận hưởng buổi sáng chậm rãi, chụp ảnh nhẹ nhàng giữa không gian rừng thông chill tại Thong Dong Coffee.',
+            tag: 'Check-in cafe',
+            tagClass: 'bg-forest-50 text-forest-800',
+            mapQuery: 'Thong Dong Coffee Măng Đen',
+            routeQuery: 'Thong Dong Coffee Măng Đen',
+            photoQuery: 'Thong Dong Coffee Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80', caption: 'Quán cà phê gỗ giữa rừng thông', icon: '☕', theme: 'cafe' },
+              { url: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=800&q=80', caption: 'Góc chill buổi sáng đầy nắng', icon: '🌤️', theme: 'cafe' }
+            ]
+          },
+          {
+            time: '09:30 – 11:00',
+            title: 'Mua đặc sản mang về',
+            desc: 'Ghé khu trung tâm / chợ chọn mua tiêu rừng, cà phê Măng Đen, măng khô làm quà.',
+            tag: 'Mua sắm',
+            tagClass: 'bg-ivory-subtle text-gray-700',
+            mapQuery: 'Chợ Măng Đen',
+            routeQuery: 'Chợ Măng Đen',
+            photoQuery: 'Đặc sản Măng Đen tiêu rừng măng khô',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=800&q=80', caption: 'Cà phê rang mộc địa phương', icon: '🫘', theme: 'cafe' },
+              { url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80', caption: 'Gia vị & tiêu rừng đặc sản', icon: '🧺', theme: 'food' }
+            ]
+          },
+          {
+            time: '11:00 – 12:00',
+            title: 'Trả xe máy & check-out Homestay Trần Quang Khải',
+            desc: 'Thu dọn hành lý, kiểm tra lại sạc dự phòng và đồ dùng cá nhân, bàn giao xe máy và trả phòng trước 12:00.',
+            tag: 'Check-out',
+            tagClass: 'bg-ivory-subtle text-gray-700',
+            mapQuery: 'Đường Trần Quang Khải, Măng Đen',
+            routeQuery: 'Đường Trần Quang Khải, Măng Đen',
+            photoQuery: 'Đường Trần Quang Khải Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80', caption: 'Tạm biệt homestay xinh xắn', icon: '🏡', theme: 'stay' },
+              { url: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80', caption: 'Sẵn sàng cho chặng về nhà', icon: '🧳', theme: 'travel' }
+            ]
+          },
+          {
+            time: '12:00 – 13:30',
+            title: 'Ăn trưa nhẹ & nghỉ chờ xe trung chuyển',
+            desc: 'Dùng bữa nhẹ gần điểm đón và xác nhận giờ xe trung chuyển (0905823782).',
+            tag: 'Ẩm thực',
+            tagClass: 'bg-amberluxe-100 text-amberluxe-700',
+            mapQuery: 'Trung tâm Măng Đen',
+            routeQuery: 'Trung tâm Măng Đen',
+            photoQuery: 'Quán ăn trưa ngon Măng Đen',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80', caption: 'Bữa trưa nhẹ nhàng trước giờ về', icon: '🍽️', theme: 'food' },
+              { url: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80', caption: 'Tách trà ấm chờ xe đón', icon: '🍵', theme: 'cafe' }
+            ]
+          },
+          {
+            time: 'Chiều',
+            title: 'Xe trung chuyển ra BX Kon Tum → FUTA về Đà Nẵng',
+            desc: 'Di chuyển ra Bến xe Kon Tum và lên xe FUTA trở về lại 15 Tú Mỡ, Đà Nẵng. Kết thúc chuyến đi trọn vẹn.',
+            tag: 'Trở về',
+            tagClass: 'bg-slate-100 text-slate-700',
+            mapQuery: 'Bến xe Kon Tum',
+            routeQuery: 'Bến xe Kon Tum',
+            photoQuery: 'Bến xe Kon Tum',
+            photos: [
+              { url: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80', caption: 'Hành trình trở về Đà Nẵng', icon: '🚌', theme: 'travel' },
+              { url: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=800&q=80', caption: 'Lưu giữ kỷ niệm Măng Đen', icon: '📸', theme: 'nature' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ---------- Lightbox Gallery State ----------
+    const allLightboxPhotos = [];
+    let currentLbIndex = 0;
+
+    function openLightbox(globalIdx) {
+      currentLbIndex = globalIdx;
+      updateLightboxView();
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(dir) {
+      if (!allLightboxPhotos.length) return;
+      currentLbIndex = (currentLbIndex + dir + allLightboxPhotos.length) % allLightboxPhotos.length;
+      updateLightboxView();
+    }
+
+    function updateLightboxView() {
+      const p = allLightboxPhotos[currentLbIndex];
+      if (!p) return;
+      const img = document.getElementById('lb-img');
+      img.onerror = () => handleImgError(img, p.caption, p.icon, p.theme);
+      img.src = p.url;
+      img.alt = p.caption;
+      document.getElementById('lb-caption').textContent = p.caption;
+      document.getElementById('lb-counter').textContent = `${currentLbIndex + 1} / ${allLightboxPhotos.length}`;
+    }
+
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lb-next').addEventListener('click', () => stepLightbox(1));
+    document.getElementById('lightbox-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox-modal') closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightbox-modal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    function renderTimeline() {
+      const container = document.getElementById('timeline-container');
+      allLightboxPhotos.length = 0;
+
+      container.innerHTML = itineraryDays.map(day => {
+        const itemsHtml = day.items.map((item, idx) => {
+          const isLast = idx === day.items.length - 1;
+          const qMap = item.mapQuery.replace(/'/g, "\\'");
+          const qRoute = item.routeQuery.replace(/'/g, "\\'");
+          const qPhoto = item.photoQuery.replace(/'/g, "\\'");
+
+          const gridCols = (item.photos && item.photos.length >= 3) ? 'grid-cols-3' : 'grid-cols-2';
+          const photoStripHtml = (item.photos || []).map(photo => {
+            const globalIdx = allLightboxPhotos.length;
+            allLightboxPhotos.push(photo);
+            const safeCaption = photo.caption.replace(/'/g, "\\'");
+            return `
+              <div class="photo-strip-item" onclick="openLightbox(${globalIdx})" role="button" tabindex="0" aria-label="Xem ảnh: ${photo.caption}">
+                <img
+                  src="${photo.url}"
+                  alt="${photo.caption}"
+                  loading="lazy"
+                  onerror="handleImgError(this, '${safeCaption}', '${photo.icon}', '${photo.theme}')"
+                />
+                <div class="photo-caption-hover">${photo.caption}</div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="relative grid grid-cols-1 md:grid-cols-[120px_28px_1fr] gap-2 md:gap-4 pb-5 ${isLast ? 'pb-0' : ''}">
+              <!-- Time column -->
+              <div class="md:text-right md:pt-4 pl-7 md:pl-0">
+                <span class="inline-block text-xs font-bold tracking-wide text-forest-800">${item.time}</span>
+              </div>
+
+              <!-- Vertical line & dot -->
+              <div class="absolute left-0 top-1.5 bottom-0 md:static flex flex-col items-center">
+                <span class="w-3 h-3 rounded-full bg-white border-[2.5px] border-forest-800 shrink-0 mt-0.5 md:mt-4 z-10"></span>
+                ${!isLast ? '<span class="w-[1.5px] flex-1 bg-ivory-border mt-1"></span>' : ''}
+              </div>
+
+              <!-- Clean white card -->
+              <div class="ml-7 md:ml-0 editorial-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <h4 class="font-semibold text-[15px] sm:text-base text-[#1C2622] leading-snug">${item.title}</h4>
+                  <span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${item.tagClass}">${item.tag}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed">${item.desc}</p>
+
+                <!-- Photo Strip (2–3 ảnh minh họa đúng chủ đề, bấm để phóng to) -->
+                ${photoStripHtml ? `<div class="grid ${gridCols} gap-2 sm:gap-2.5 mt-3.5">${photoStripHtml}</div>` : ''}
+
+                <!-- 3 Compact action chips -->
+                <div class="flex flex-wrap items-center gap-2 mt-3.5 pt-3 border-t border-ivory-border/70">
+                  <button type="button" onclick="openMap('${qMap}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ivory-subtle hover:bg-forest-800 text-forest-900 hover:text-white text-[11px] font-semibold transition cursor-pointer">
+                    📍 Map
+                  </button>
+                  <button type="button" onclick="openRoute('${qRoute}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-forest-50 hover:bg-forest-800 text-forest-800 hover:text-white text-[11px] font-semibold transition cursor-pointer">
+                    🧭 Chỉ đường từ Home
+                  </button>
+                  <button type="button" onclick="openRealPhotos('${qPhoto}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amberluxe-100/80 hover:bg-amberluxe-600 text-amberluxe-700 hover:text-white text-[11px] font-semibold transition cursor-pointer">
+                    📸 Xem ảnh thực tế
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div>
+            <!-- Day Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div class="flex items-baseline gap-3 flex-wrap">
+                <span class="text-xs font-bold uppercase tracking-[0.14em] text-forest-800">${day.dayLabel}</span>
+                <h3 class="font-serif text-xl sm:text-2xl font-semibold text-forest-950">${day.dateTitle}</h3>
+                <span class="text-xs sm:text-sm text-gray-500 italic">${day.subtitle}</span>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-semibold ${day.badgeClass}">${day.badge}</span>
+            </div>
+
+            <!-- Timeline Items -->
+            <div>${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+    renderTimeline();
+
+    // ---------- Map & Distance Table ----------
+    const locations = [
+      { name: 'Homestay Trần Quang Khải', type: 'Lưu trú', query: 'Đường Trần Quang Khải, Măng Đen', lat: 14.5975, lng: 108.2882, dist: '0 km', time: 'Điểm gốc', isHome: true },
+      { name: 'Đức Mẹ Măng Đen', type: 'Thiêng liêng', query: 'Đức Mẹ Măng Đen', lat: 14.5998, lng: 108.2995, dist: '~1.8 km', time: '~5 phút' },
+      { name: 'Chùa Khánh Lâm', type: 'Thiêng liêng', query: 'Chùa Khánh Lâm, Măng Đen', lat: 14.6078, lng: 108.3012, dist: '~3.0 km', time: '~8 phút' },
+      { name: 'Hồ Đăk Ke', type: 'Tham quan', query: 'Hồ Đăk Ke, Măng Đen', lat: 14.6032, lng: 108.2950, dist: '~2.0 km', time: '~6 phút' },
+      { name: 'Thác Pa Sỹ', type: 'Check-in', query: 'Thác Pa Sỹ, Măng Đen', lat: 14.6345, lng: 108.2965, dist: '~7.5 km', time: '~18 phút' },
+      { name: 'Ê Ban Farm', type: 'Check-in', query: 'Ê Ban Farm, Măng Đen', lat: 14.6295, lng: 108.2410, dist: '~11 km', time: '~25 phút' },
+      { name: 'Làng Kon Bring', type: 'Văn hóa', query: 'Làng Kon Bring, Măng Đen', lat: 14.6145, lng: 108.3080, dist: '~4.5 km', time: '~12 phút' },
+      { name: 'Trạm Mây Măng Đen', type: 'Săn mây', query: 'Trạm Mây Măng Đen', lat: 14.5938, lng: 108.2798, dist: '~1.8 km', time: '~6 phút' },
+      { name: 'Thong Dong Coffee', type: 'Cafe chill', query: 'Thong Dong Coffee Măng Đen', lat: 14.6008, lng: 108.2820, dist: '~1.4 km', time: '~5 phút' },
+      { name: 'Phố Đêm Măng Đen', type: 'Dạo tối', query: 'Phố Đêm Măng Đen', lat: 14.5988, lng: 108.2845, dist: '~1.5 km', time: '~5 phút' },
+      { name: 'Bánh canh cá lóc A Kay 7', type: 'Ẩm thực', query: 'Bánh canh cá lóc A Kay 7, Măng Đen', lat: 14.5982, lng: 108.2870, dist: '~0.6 km', time: '~2 phút' },
+      { name: 'Gà nướng Cơm lam Cô Sinh', type: 'Ẩm thực', query: 'Gà nướng Cơm lam Cô Sinh, Măng Đen', lat: 14.6005, lng: 108.2925, dist: '~1.4 km', time: '~4 phút' },
+      { name: 'Lẩu Xuyên Tiêu Măng Đen', type: 'Ẩm thực', query: 'Lẩu Xuyên Tiêu Măng Đen', lat: 14.5990, lng: 108.2902, dist: '~1.0 km', time: '~3 phút' },
+      { name: 'Nhà hàng Sơn Lâm', type: 'Ẩm thực', query: 'Nhà hàng Sơn Lâm, Măng Đen', lat: 14.6012, lng: 108.2895, dist: '~1.2 km', time: '~4 phút' }
+    ];
+
+    document.getElementById('distance-table-body').innerHTML = locations.map(loc => {
+      const q = loc.query.replace(/'/g, "\\'");
+      return `
+        <tr class="hover:bg-ivory-bg/70 transition">
+          <td class="px-5 sm:px-6 py-3.5 font-semibold text-[#1C2622]">${loc.name}</td>
+          <td class="px-4 py-3.5">
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${loc.isHome ? 'bg-forest-800 text-white' : 'bg-ivory-subtle text-gray-700'}">${loc.type}</span>
+          </td>
+          <td class="px-4 py-3.5 text-gray-700 whitespace-nowrap">${loc.dist}</td>
+          <td class="px-4 py-3.5 text-gray-600 whitespace-nowrap">${loc.time}</td>
+          <td class="px-5 sm:px-6 py-3.5 text-right whitespace-nowrap">
+            ${loc.isHome
+              ? '<span class="text-xs text-gray-400">Tâm bản đồ</span>'
+              : `<button type="button" onclick="openRoute('${q}')" class="px-3 py-1 rounded-full bg-forest-50 hover:bg-forest-800 text-forest-800 hover:text-white text-xs font-semibold transition cursor-pointer">Chỉ đường</button>`
+            }
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    function initMap() {
+      const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      });
+      const cartoPositron = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      });
+      const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      });
+
+      leafletMap = L.map('map', {
+        center: [14.603, 108.288],
+        zoom: 13,
+        layers: [esriStreet]
+      });
+
+      L.control.layers({
+        'Esri World Street': esriStreet,
+        'CartoDB Positron': cartoPositron,
+        'Esri World Imagery': esriSatellite
+      }, null, { position: 'topright' }).addTo(leafletMap);
+
+      const boundsGroup = L.featureGroup();
+      locations.forEach(loc => {
+        const q = loc.query.replace(/'/g, "\\'");
+        const marker = L.marker([loc.lat, loc.lng]).addTo(leafletMap);
+        marker.bindPopup(`
+          <div style="font-family: 'Plus Jakarta Sans', sans-serif; min-width: 185px; padding: 2px;">
+            <div style="font-weight:700; color:#0D2B22; font-size:13px;">${loc.name}</div>
+            <div style="font-size:11px; color:#555; margin-top:2px;">${loc.type} · ${loc.dist} (${loc.time})</div>
+            ${loc.isHome ? '' : `<button type="button" onclick="openRoute('${q}')" style="margin-top:8px; padding:5px 10px; border:none; border-radius:999px; background:#1A4335; color:#fff; font-size:11px; font-weight:600; cursor:pointer;">Chỉ đường từ Home</button>`}
+          </div>
+        `);
+        boundsGroup.addLayer(marker);
+      });
+      leafletMap.fitBounds(boundsGroup.getBounds().pad(0.14));
+    }
+
+    // ---------- Budget Planner ----------
+    const defaultBudget = [
+      { name: 'Vé xe FUTA khứ hồi (15 Tú Mỡ ĐN ↔ BX Kon Tum, 2 người)', qty: 4, price: 320000 },
+      { name: 'Xe trung chuyển BX Kon Tum ↔ Măng Đen (khứ hồi)', qty: 4, price: 80000 },
+      { name: 'Homestay Trần Quang Khải (2 đêm: 01–03/01)', qty: 2, price: 650000 },
+      { name: 'Thuê xe máy & xăng (2 ngày)', qty: 2, price: 180000 },
+      { name: 'Ăn uống & cà phê (Trạm Mây, Thong Dong, đặc sản...)', qty: 3, price: 750000 },
+      { name: 'Vé tham quan (Thác Pa Sỹ, Ê Ban Farm)', qty: 2, price: 80000 },
+      { name: 'Dự phòng phát sinh', qty: 1, price: 300000 }
+    ];
+
+    let budgetData = JSON.parse(localStorage.getItem('mangden_budget_v3')) || defaultBudget.map(i => ({ ...i }));
+
+    function formatVND(num) {
+      return (Number(num) || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function updateBudgetTotals() {
+      const total = budgetData.reduce((sum, item) => sum + (item.qty * item.price), 0);
+      const perPerson = Math.round(total / 2);
+
+      document.getElementById('budget-grand-total').textContent = formatVND(total);
+      document.getElementById('budget-per-person').textContent = formatVND(perPerson);
+      document.getElementById('hero-total-budget').textContent = formatVND(total);
+      document.getElementById('hero-per-person').textContent = formatVND(perPerson);
+    }
+
+    function renderBudget() {
+      const tbody = document.getElementById('budget-body');
+      tbody.innerHTML = budgetData.map((item, idx) => `
+        <tr class="hover:bg-ivory-bg/60 transition">
+          <td class="px-5 sm:px-7 py-3.5 font-medium text-[#1C2622]">${item.name}</td>
+          <td class="px-3 py-2.5 text-center">
+            <input type="number" min="0" value="${item.qty}" data-idx="${idx}" data-field="qty"
+              class="budget-input w-16 text-center px-2 py-1.5 rounded-lg border border-ivory-border bg-white text-sm font-medium focus:outline-none focus:border-forest-800" />
+          </td>
+          <td class="px-3 py-2.5 text-right">
+            <input type="number" min="0" step="10000" value="${item.price}" data-idx="${idx}" data-field="price"
+              class="budget-input w-32 text-right px-2.5 py-1.5 rounded-lg border border-ivory-border bg-white text-sm font-medium focus:outline-none focus:border-forest-800" />
+          </td>
+          <td class="px-5 sm:px-7 py-3.5 text-right font-semibold text-forest-900 whitespace-nowrap row-total">
+            ${formatVND(item.qty * item.price)}
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.budget-input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          budgetData[i][field] = Math.max(0, Number(e.target.value) || 0);
+          localStorage.setItem('mangden_budget_v3', JSON.stringify(budgetData));
+          e.target.closest('tr').querySelector('.row-total').textContent = formatVND(budgetData[i].qty * budgetData[i].price);
+          updateBudgetTotals();
+        });
+      });
+
+      updateBudgetTotals();
+    }
+
+    document.getElementById('reset-budget-btn').addEventListener('click', () => {
+      budgetData = defaultBudget.map(i => ({ ...i }));
+      localStorage.removeItem('mangden_budget_v3');
+      renderBudget();
+    });
+
+    renderBudget();
+
+    // ---------- Grouped Checklist ----------
+    const checklistGroups = [
+      {
+        title: 'Đồ đi mưa & lạnh',
+        items: [
+          { id: 'r1', label: 'Ô / dù gấp gọn' },
+          { id: 'r2', label: 'Bao ni lông bọc giày đi mưa' },
+          { id: 'r3', label: 'Áo mưa mỏng' },
+          { id: 'r4', label: 'Áo khoác chắn gió' },
+          { id: 'r5', label: 'Đồ giữ nhiệt' },
+          { id: 'r6', label: 'Tất dày' },
+          { id: 'r7', label: 'Găng tay' },
+          { id: 'r8', label: 'Miếng dán giữ nhiệt' },
+          { id: 'r9', label: 'Giày bám tốt' }
+        ]
+      },
+      {
+        title: 'Cá nhân & sức khỏe',
+        items: [
+          { id: 'p1', label: 'Son dưỡng' },
+          { id: 'p2', label: 'Kem dưỡng ẩm' },
+          { id: 'p3', label: 'Thuốc cảm / tiêu hóa / say xe' },
+          { id: 'p4', label: 'Băng cá nhân' },
+          { id: 'p5', label: 'Đồ vệ sinh cá nhân' }
+        ]
+      },
+      {
+        title: 'Giấy tờ & thiết bị',
+        items: [
+          { id: 'd1', label: 'CCCD / bằng lái xe máy' },
+          { id: 'd2', label: 'Tiền mặt + chuyển khoản' },
+          { id: 'd3', label: 'Sạc dự phòng' },
+          { id: 'd4', label: 'Cáp sạc' }
+        ]
+      }
+    ];
+
+    const totalChecklistItems = checklistGroups.reduce((acc, g) => acc + g.items.length, 0);
+    let checkedMap = JSON.parse(localStorage.getItem('mangden_checklist_v3')) || {};
+
+    function updateChecklistProgress() {
+      let done = 0;
+      checklistGroups.forEach(g => {
+        g.items.forEach(item => {
+          if (checkedMap[item.id]) done++;
+        });
+      });
+      const pct = Math.round((done / totalChecklistItems) * 100);
+      document.getElementById('checklist-bar').style.width = pct + '%';
+      document.getElementById('checklist-badge').textContent = `${pct}% hoàn thành (${done}/${totalChecklistItems})`;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-groups');
+      container.innerHTML = checklistGroups.map(group => `
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-forest-800 pb-2.5 mb-3 border-b border-ivory-border">
+            ${group.title}
+          </h3>
+          <div class="space-y-2">
+            ${group.items.map(item => {
+              const checked = !!checkedMap[item.id];
+              return `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-transparent hover:border-ivory-border hover:bg-ivory-bg/70 cursor-pointer transition">
+                  <input type="checkbox" data-id="${item.id}" ${checked ? 'checked' : ''}
+                    class="mt-0.5 w-4 h-4 accent-forest-800 rounded shrink-0 cursor-pointer" />
+                  <span class="text-sm leading-snug ${checked ? 'line-through text-gray-400' : 'text-[#1C2622]'}">${item.label}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('#checklist-groups input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.id;
+          checkedMap[id] = e.target.checked;
+          localStorage.setItem('mangden_checklist_v3', JSON.stringify(checkedMap));
+          const span = e.target.nextElementSibling;
+          span.classList.toggle('line-through', e.target.checked);
+          span.classList.toggle('text-gray-400', e.target.checked);
+          span.classList.toggle('text-[#1C2622]', !e.target.checked);
+          updateChecklistProgress();
+        });
+      });
+
+      updateChecklistProgress();
+    }
+
+    document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+      checkedMap = {};
+      localStorage.removeItem('mangden_checklist_v3');
+      renderChecklist();
+    });
+
+    renderChecklist();
+  </script>
+</body>
+</html>
